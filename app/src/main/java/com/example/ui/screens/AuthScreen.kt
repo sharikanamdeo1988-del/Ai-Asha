@@ -18,9 +18,11 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -114,7 +116,7 @@ fun AuthScreen(
     var errorMessage by remember(isFirebaseConfigured) {
         mutableStateOf<String?>(
             if (isFirebaseConfigured) null
-            else "Firebase config (google-services.json) is missing in this build. Add GOOGLE_SERVICES_JSON to GitHub Actions secrets and rebuild to enable OTP & Google Sign-In."
+            else "Setup required to enable login in this APK:\n1. Copy app/google-services.json from AI Studio\n2. Add GitHub secret named GOOGLE_SERVICES_JSON\n3. Re-run Build Android APK and reinstall"
         )
     }
 
@@ -645,6 +647,15 @@ fun AuthScreen(
                 modifier = Modifier.padding(bottom = 12.dp),
             )
         }
+
+        // Keep system status bar icons crisp when scrolling
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .windowInsetsTopHeight(WindowInsets.statusBars)
+                .background(ObsidianVoid.copy(alpha = 0.88f))
+                .align(Alignment.TopCenter),
+        )
     }
 }
 
