@@ -38,9 +38,15 @@ jobs:
       - name: Ensure Gradle wrapper is executable
         run: chmod +x gradlew
 
-      - name: Generate debug keystore for CI build
+      - name: Prepare signing keystore for CI build
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
-          if [ ! -f debug.keystore ]; then
+          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+            echo "Restoring debug.keystore from DEBUG_KEYSTORE_BASE64 secret"
+            printf '%s' "$DEBUG_KEYSTORE_BASE64" | tr -d ' \n\r' | base64 -d > debug.keystore
+          elif [ ! -f debug.keystore ]; then
+            echo "::warning::DEBUG_KEYSTORE_BASE64 secret not set; generating a temporary debug.keystore. Register its SHA-1 in Firebase Console for Google Sign-In."
             keytool -genkeypair -v \
               -keystore debug.keystore \
               -storepass android \
@@ -51,6 +57,9 @@ jobs:
               -validity 10000 \
               -dname "CN=Android Debug,O=Android,C=US"
           fi
+          SHA1=$(keytool -list -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android | awk '/SHA1:/{print $2; exit}')
+          echo "KEYSTORE_SHA1=$SHA1" >> "$GITHUB_ENV"
+          echo "Signing keystore SHA-1: $SHA1"
 
       - name: Ensure Firebase config for CI build
         env:
@@ -59,8 +68,13 @@ jobs:
           if [ -n "$GOOGLE_SERVICES_JSON" ]; then
             echo "Writing app/google-services.json from GOOGLE_SERVICES_JSON secret"
             printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+            python3 -m json.tool app/google-services.json > /dev/null
           fi
-          if [ ! -f app/google-services.json ]; then
+          if [ -f app/google-services.json ]; then
+            echo "FIREBASE_STATUS=Enabled (google-services.json bundled)" >> "$GITHUB_ENV"
+            echo "Firebase config found at app/google-services.json"
+          else
+            echo "FIREBASE_STATUS=Missing (add GOOGLE_SERVICES_JSON secret to enable Google Sign-In)" >> "$GITHUB_ENV"
             echo "::warning::app/google-services.json is missing; creating CI-only empty default_web_client_id so compilation succeeds. Add GOOGLE_SERVICES_JSON in GitHub Actions secrets for live Google Sign-In and Firebase."
             cat <<'EOF' > app/src/main/res/values/ci_google_services.xml
           <?xml version="1.0" encoding="utf-8"?>
@@ -91,5 +105,8 @@ jobs:
           body: |
             Automated Android APK build for **CineForge AI**.
             Download `CineForge-AI-debug.apk` below to install on your Android device.
+
+            - **Firebase / Google Sign-In:** ${{ env.FIREBASE_STATUS }}
+            - **Signing SHA-1:** `${{ env.KEYSTORE_SHA1 }}`
           make_latest: "true"
           files: CineForge-AI-debug.apk
