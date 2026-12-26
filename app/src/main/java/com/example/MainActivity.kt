@@ -143,7 +143,7 @@ private fun CineForgeRoot() {
         key(user.uid) {
             AuthenticatedStudioShell(
                 currentUserId = user.uid,
-                userEmail = user.email,
+                userEmail = user.displayName?.takeIf { it.isNotBlank() } ?: user.email ?: user.phoneNumber,
             )
         }
     }

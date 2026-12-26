@@ -21,5 +21,17 @@
     <string name="sign_in_google">Sign in with Google</string>
     <string name="auth_headline">Direct Cinema With One Prompt</string>
     <string name="auth_subhead">Upload images, type a vision, and let autonomous AI agents plan, grade, score, narrate, subtitle, and render 3D videos up to 4K.</string>
-    <string name="auth_privacy_note">Projects and production timelines sync privately to your Google account.</string>
+    <string name="auth_privacy_note">Projects and production timelines sync privately to your account.</string>
+    <string name="auth_tab_login">Sign In</string>
+    <string name="auth_tab_signup">Sign Up</string>
+    <string name="auth_name_label">Full name</string>
+    <string name="auth_phone_label">Mobile number</string>
+    <string name="auth_phone_hint">+91 98765 43210</string>
+    <string name="auth_phone_helper">Include country code (for example +91 or +1)</string>
+    <string name="auth_send_otp">Send OTP</string>
+    <string name="auth_otp_label">6-digit OTP code</string>
+    <string name="auth_verify_otp">Verify &amp; Continue</string>
+    <string name="auth_resend_otp">Resend OTP</string>
+    <string name="auth_change_number">Change number</string>
+    <string name="auth_or_divider">OR</string>
 </resources>
