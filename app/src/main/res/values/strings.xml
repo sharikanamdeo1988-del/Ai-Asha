@@ -34,4 +34,7 @@
     <string name="auth_resend_otp">Resend OTP</string>
     <string name="auth_change_number">Change number</string>
     <string name="auth_or_divider">OR</string>
+    <string name="auth_open_local_studio">Open On-Device Studio</string>
+    <string name="local_studio_title">On-Device Studio</string>
+    <string name="local_studio_subtitle">Local 3D editor, beat synth &amp; 4K MP4 export</string>
 </resources>

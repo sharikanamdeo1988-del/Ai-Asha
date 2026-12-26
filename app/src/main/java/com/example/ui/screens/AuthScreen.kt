@@ -97,6 +97,7 @@ import kotlinx.coroutines.delay
 fun AuthScreen(
     onAuthSuccess: () -> Unit,
     isFirebaseConfigured: Boolean = true,
+    onOpenLocalStudio: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -116,7 +117,7 @@ fun AuthScreen(
     var errorMessage by remember(isFirebaseConfigured) {
         mutableStateOf<String?>(
             if (isFirebaseConfigured) null
-            else "Setup required to enable login in this APK:\n1. Copy app/google-services.json from AI Studio\n2. Add GitHub secret named GOOGLE_SERVICES_JSON\n3. Re-run Build Android APK and reinstall"
+            else "Cloud login (OTP & Google) requires GOOGLE_SERVICES_JSON in GitHub Actions secrets. You can still use the full On-Device Studio below right now."
         )
     }
 
@@ -570,6 +571,26 @@ fun AuthScreen(
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onErrorContainer,
                                 modifier = Modifier.padding(12.dp),
+                            )
+                        }
+                    }
+
+                    if (!isFirebaseConfigured && onOpenLocalStudio != null) {
+                        Button(
+                            onClick = onOpenLocalStudio,
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = CyanPrism,
+                                contentColor = ObsidianVoid,
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(52.dp)
+                                .testTag("open_local_studio_button"),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.auth_open_local_studio),
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                             )
                         }
                     }

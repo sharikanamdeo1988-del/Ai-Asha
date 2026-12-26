@@ -66,6 +66,7 @@ import com.example.ui.StudioViewModel
 import com.example.ui.screens.AudioLabScreen
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.ExportsScreen
+import com.example.ui.screens.LocalStudioScreen
 import com.example.ui.screens.ProjectsScreen
 import com.example.ui.screens.StudioComposerScreen
 import com.example.ui.screens.TimelineEditorScreen
@@ -126,10 +127,16 @@ private fun CineForgeRoot() {
     }
 
     if (!isFirebaseReady) {
-        AuthScreen(
-            onAuthSuccess = {},
-            isFirebaseConfigured = false,
-        )
+        var showLocalStudio by remember { mutableStateOf(true) }
+        if (showLocalStudio) {
+            LocalStudioScreen(onBack = { showLocalStudio = false })
+        } else {
+            AuthScreen(
+                onAuthSuccess = {},
+                isFirebaseConfigured = false,
+                onOpenLocalStudio = { showLocalStudio = true },
+            )
+        }
         return
     }
 
