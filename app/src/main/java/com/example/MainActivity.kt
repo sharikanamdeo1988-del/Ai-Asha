@@ -76,6 +76,7 @@ import com.example.ui.theme.InkSecondary
 import com.example.ui.theme.ObsidianVoid
 import com.example.ui.theme.StudioSurface
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
 
@@ -115,6 +116,23 @@ private val STUDIO_TABS = listOf(
 
 @Composable
 private fun CineForgeRoot() {
+    val context = LocalContext.current
+    val isFirebaseReady = remember(context) {
+        try {
+            FirebaseApp.getApps(context).isNotEmpty()
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    if (!isFirebaseReady) {
+        AuthScreen(
+            onAuthSuccess = {},
+            isFirebaseConfigured = false,
+        )
+        return
+    }
+
     val auth = remember { Firebase.auth }
     val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
     val user = currentUser

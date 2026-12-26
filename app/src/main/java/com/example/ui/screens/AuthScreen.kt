@@ -71,14 +71,21 @@ import com.example.ui.theme.PulseCoral
 @Composable
 fun AuthScreen(
     onAuthSuccess: () -> Unit,
+    isFirebaseConfigured: Boolean = true,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val credentialManager = remember(context) { CredentialManager.create(context) }
     var isLoading by remember { mutableStateOf(false) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var errorMessage by remember(isFirebaseConfigured) {
+        mutableStateOf<String?>(
+            if (isFirebaseConfigured) null
+            else "Firebase config (google-services.json) is missing in this build. Add GOOGLE_SERVICES_JSON to GitHub Actions secrets and rebuild to enable Google Sign-In & AI features."
+        )
+    }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(isFirebaseConfigured) {
+        if (!isFirebaseConfigured) return@LaunchedEffect
         attemptAutoSignIn(
             context = context,
             credentialManager = credentialManager,
@@ -248,7 +255,7 @@ fun AuthScreen(
                             onAuthCancelled = { isLoading = false },
                         )
                     },
-                    enabled = !isLoading,
+                    enabled = !isLoading && isFirebaseConfigured,
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = CyanPrism,
