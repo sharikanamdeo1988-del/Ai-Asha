@@ -1,0 +1,6 @@
+{
+  "name": "CineForge AI",
+  "description": "Autonomous AI video production studio that transforms images and prompts into animated 3D story videos with AI narration, beat-synced audio, color grading, dynamic subtitles, custom transitions, and 4K export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

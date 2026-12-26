@@ -1,0 +1,112 @@
+{
+  "entities": {
+    "VideoProject": {
+      "title": "VideoProject",
+      "description": "Autonomous AI video production project storing creative brief, color grade, transition, subtitle, beat-synced audio, and voice settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "title": { "type": "string", "description": "Project title (1-120 chars)" },
+        "prompt": { "type": "string", "description": "Director prompt describing the 3D video story" },
+        "status": { "type": "string", "enum": ["DRAFT", "PLANNING", "GENERATING", "READY", "EXPORTED", "FAILED"] },
+        "aspectRatio": { "type": "string", "enum": ["16:9", "9:16", "1:1"] },
+        "resolution": { "type": "string", "enum": ["1080P", "2K", "4K"] },
+        "colorGradePreset": { "type": "string", "enum": ["CINEMA_TEAL_AMBER", "ANAMORPHIC_GOLD", "CYBER_NEON", "NORDIC_SLATE", "VINTAGE_KODAK", "OBSIDIAN_MONO"] },
+        "colorContrast": { "type": "number", "description": "Contrast multiplier (0.5 to 2.0)" },
+        "colorSaturation": { "type": "number", "description": "Saturation multiplier (0.0 to 2.0)" },
+        "colorWarmth": { "type": "number", "description": "Warmth offset (-1.0 to 1.0)" },
+        "colorExposure": { "type": "number", "description": "Exposure EV offset (-1.0 to 1.0)" },
+        "transitionStyle": { "type": "string", "enum": ["CROSS_DISSOLVE", "WHIP_PAN", "ZOOM_WARP", "GLITCH_CUT", "LIGHT_LEAK", "MORPH_3D"] },
+        "subtitleStyle": { "type": "string", "enum": ["KINETIC_POP", "CINEMA_LOWER", "NEON_KARAOKE", "MINIMAL_SERIF", "BOLD_BOX"] },
+        "musicMood": { "type": "string", "enum": ["CINEMATIC_PULSE", "SYNTHWAVE_DRIVE", "AMBIENT_HORIZON", "EPIC_PERCUSSION", "LOFI_NOCTURNE", "TRAP_TRAILER"] },
+        "musicBpm": { "type": "integer", "description": "Beat-synced tempo in BPM (60-180)" },
+        "voiceStyle": { "type": "string", "enum": ["NARRATOR_DEEP", "STORYTELLER_WARM", "DOCUMENTARY_CRISP", "TRAILER_DRAMATIC", "FRIENDLY_GUIDE"] },
+        "narrationScript": { "type": "string", "description": "Full story voice narration script" },
+        "directorNotes": { "type": "string", "description": "AI agent production notes and pacing decisions" },
+        "totalDurationSec": { "type": "integer", "description": "Estimated total duration in seconds" },
+        "scenesCount": { "type": "integer", "description": "Number of storyboard scenes" },
+        "thumbnailUri": { "type": "string", "description": "Local file URI for project cover thumbnail" },
+        "lastExportUri": { "type": "string", "description": "Local MediaStore or file URI of latest export" },
+        "voiceAudioPath": { "type": "string", "description": "Local WAV file path for generated story voice" },
+        "musicAudioPath": { "type": "string", "description": "Local WAV file path for beat-synced music bed" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation (FieldValue.serverTimestamp())" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update (FieldValue.serverTimestamp())" }
+      },
+      "required": [
+        "userId", "title", "prompt", "status", "aspectRatio", "resolution",
+        "colorGradePreset", "colorContrast", "colorSaturation", "colorWarmth", "colorExposure",
+        "transitionStyle", "subtitleStyle", "musicMood", "musicBpm", "voiceStyle",
+        "totalDurationSec", "scenesCount", "createdAt", "updatedAt"
+      ]
+    },
+    "VideoScene": {
+      "title": "VideoScene",
+      "description": "Individual animated 3D storyboard shot with camera motion, transition, narration line, subtitle, and beat emphasis.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "orderIndex": { "type": "integer" },
+        "title": { "type": "string" },
+        "visualPrompt": { "type": "string" },
+        "narrationLine": { "type": "string" },
+        "subtitleText": { "type": "string" },
+        "cameraMotion": { "type": "string", "enum": ["DOLLY_IN", "ORBIT_3D", "PAN_RIGHT", "CRANE_UP", "PARALLAX_ZOOM", "DUTCH_DRIFT"] },
+        "transitionOut": { "type": "string", "enum": ["CROSS_DISSOLVE", "WHIP_PAN", "ZOOM_WARP", "GLITCH_CUT", "LIGHT_LEAK", "MORPH_3D"] },
+        "durationMs": { "type": "integer" },
+        "colorAccentHex": { "type": "string" },
+        "beatSyncEmphasis": { "type": "number" },
+        "localImageUri": { "type": "string" },
+        "aiEnhanced": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "projectId", "orderIndex", "title", "visualPrompt",
+        "narrationLine", "subtitleText", "cameraMotion", "transitionOut",
+        "durationMs", "colorAccentHex", "beatSyncEmphasis", "aiEnhanced",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "ExportRecord": {
+      "title": "ExportRecord",
+      "description": "Record of a rendered MP4 video export with codec, resolution, size, and local output URI.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "projectTitle": { "type": "string" },
+        "resolution": { "type": "string", "enum": ["1080P", "2K", "4K"] },
+        "width": { "type": "integer" },
+        "height": { "type": "integer" },
+        "fps": { "type": "integer" },
+        "durationSec": { "type": "integer" },
+        "fileSizeBytes": { "type": "integer" },
+        "outputUri": { "type": "string" },
+        "codec": { "type": "string" },
+        "hasNarration": { "type": "boolean" },
+        "hasBeatAudio": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "projectId", "projectTitle", "resolution", "width", "height",
+        "fps", "durationSec", "fileSizeBytes", "outputUri", "codec",
+        "hasNarration", "hasBeatAudio", "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/VideoProject" },
+      "description": "User-owned video production projects"
+    },
+    "/users/{userId}/projects/{projectId}/scenes/{sceneId}": {
+      "schema": { "$ref": "#/entities/VideoScene" },
+      "description": "Ordered 3D storyboard scenes belonging to a project"
+    },
+    "/users/{userId}/exports/{exportId}": {
+      "schema": { "$ref": "#/entities/ExportRecord" },
+      "description": "User-owned rendered video export history"
+    }
+  }
+}

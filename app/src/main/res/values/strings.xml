@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">CineForge AI</string>
+    <string name="cd_app_logo">CineForge AI logo</string>
+    <string name="cd_hero_banner">Cinematic 3D studio lens</string>
+    <string name="cd_empty_reel">Floating 3D film frames</string>
+    <string name="cd_scene_preview">Scene keyframe preview</string>
+    <string name="cd_sign_out">Sign out</string>
+    <string name="cd_play_pause">Play or pause preview</string>
+    <string name="cd_add_image">Upload source images</string>
+    <string name="cd_export_4k">Export 4K video</string>
+    <string name="cd_delete_project">Delete project</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_regenerate_scene">Regenerate scene with AI</string>
+    <string name="cd_generate_voice">Generate AI story voice</string>
+    <string name="cd_toggle_mute">Toggle audio mute</string>
+    <string name="cd_share_video">Share exported video</string>
+    <string name="nav_studio">Studio</string>
+    <string name="nav_projects">Projects</string>
+    <string name="nav_audio">Audio Lab</string>
+    <string name="nav_exports">Exports</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="auth_headline">Direct Cinema With One Prompt</string>
+    <string name="auth_subhead">Upload images, type a vision, and let autonomous AI agents plan, grade, score, narrate, subtitle, and render 3D videos up to 4K.</string>
+    <string name="auth_privacy_note">Projects and production timelines sync privately to your Google account.</string>
+</resources>

@@ -1,0 +1,197 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidProject(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.prompt is string && data.prompt.size() >= 1 && data.prompt.size() <= 2000 &&
+        data.status in ['DRAFT', 'PLANNING', 'GENERATING', 'READY', 'EXPORTED', 'FAILED'] &&
+        data.aspectRatio in ['16:9', '9:16', '1:1'] &&
+        data.resolution in ['1080P', '2K', '4K'] &&
+        data.colorGradePreset in ['CINEMA_TEAL_AMBER', 'ANAMORPHIC_GOLD', 'CYBER_NEON', 'NORDIC_SLATE', 'VINTAGE_KODAK', 'OBSIDIAN_MONO'] &&
+        (data.colorContrast is int || data.colorContrast is float) && data.colorContrast >= 0.5 && data.colorContrast <= 2.0 &&
+        (data.colorSaturation is int || data.colorSaturation is float) && data.colorSaturation >= 0.0 && data.colorSaturation <= 2.0 &&
+        (data.colorWarmth is int || data.colorWarmth is float) && data.colorWarmth >= -1.0 && data.colorWarmth <= 1.0 &&
+        (data.colorExposure is int || data.colorExposure is float) && data.colorExposure >= -1.0 && data.colorExposure <= 1.0 &&
+        data.transitionStyle in ['CROSS_DISSOLVE', 'WHIP_PAN', 'ZOOM_WARP', 'GLITCH_CUT', 'LIGHT_LEAK', 'MORPH_3D'] &&
+        data.subtitleStyle in ['KINETIC_POP', 'CINEMA_LOWER', 'NEON_KARAOKE', 'MINIMAL_SERIF', 'BOLD_BOX'] &&
+        data.musicMood in ['CINEMATIC_PULSE', 'SYNTHWAVE_DRIVE', 'AMBIENT_HORIZON', 'EPIC_PERCUSSION', 'LOFI_NOCTURNE', 'TRAP_TRAILER'] &&
+        data.musicBpm is int && data.musicBpm >= 60 && data.musicBpm <= 180 &&
+        data.voiceStyle in ['NARRATOR_DEEP', 'STORYTELLER_WARM', 'DOCUMENTARY_CRISP', 'TRAILER_DRAMATIC', 'FRIENDLY_GUIDE'] &&
+        isOptionalString(data, 'narrationScript', 4000) &&
+        isOptionalString(data, 'directorNotes', 2000) &&
+        data.totalDurationSec is int && data.totalDurationSec >= 1 && data.totalDurationSec <= 300 &&
+        data.scenesCount is int && data.scenesCount >= 0 && data.scenesCount <= 30 &&
+        isOptionalString(data, 'thumbnailUri', 500) &&
+        isOptionalString(data, 'lastExportUri', 500) &&
+        isOptionalString(data, 'voiceAudioPath', 500) &&
+        isOptionalString(data, 'musicAudioPath', 500) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidScene(data, userId, projectId) {
+      return data.userId is string && data.userId == userId &&
+        data.projectId is string && data.projectId == projectId &&
+        data.orderIndex is int && data.orderIndex >= 0 && data.orderIndex <= 30 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.visualPrompt is string && data.visualPrompt.size() >= 1 && data.visualPrompt.size() <= 1500 &&
+        data.narrationLine is string && data.narrationLine.size() <= 1000 &&
+        data.subtitleText is string && data.subtitleText.size() <= 400 &&
+        data.cameraMotion in ['DOLLY_IN', 'ORBIT_3D', 'PAN_RIGHT', 'CRANE_UP', 'PARALLAX_ZOOM', 'DUTCH_DRIFT'] &&
+        data.transitionOut in ['CROSS_DISSOLVE', 'WHIP_PAN', 'ZOOM_WARP', 'GLITCH_CUT', 'LIGHT_LEAK', 'MORPH_3D'] &&
+        data.durationMs is int && data.durationMs >= 500 && data.durationMs <= 30000 &&
+        data.colorAccentHex is string && data.colorAccentHex.size() <= 12 &&
+        (data.beatSyncEmphasis is int || data.beatSyncEmphasis is float) && data.beatSyncEmphasis >= 0.0 && data.beatSyncEmphasis <= 1.0 &&
+        isOptionalString(data, 'localImageUri', 500) &&
+        data.aiEnhanced is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidExport(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.projectId is string && data.projectId.size() >= 1 && data.projectId.size() <= 128 &&
+        data.projectTitle is string && data.projectTitle.size() >= 1 && data.projectTitle.size() <= 120 &&
+        data.resolution in ['1080P', '2K', '4K'] &&
+        data.width is int && data.width >= 360 && data.width <= 4096 &&
+        data.height is int && data.height >= 360 && data.height <= 4096 &&
+        data.fps is int && data.fps >= 24 && data.fps <= 60 &&
+        data.durationSec is int && data.durationSec >= 1 && data.durationSec <= 300 &&
+        data.fileSizeBytes is int && data.fileSizeBytes >= 0 && data.fileSizeBytes <= 2000000000 &&
+        data.outputUri is string && data.outputUri.size() >= 1 && data.outputUri.size() <= 500 &&
+        data.codec is string && data.codec.size() >= 1 && data.codec.size() <= 64 &&
+        data.hasNarration is bool &&
+        data.hasBeatAudio is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId}/projects/{projectId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(projectId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(projectId) &&
+        incoming().keys().hasAll([
+          'userId', 'title', 'prompt', 'status', 'aspectRatio', 'resolution',
+          'colorGradePreset', 'colorContrast', 'colorSaturation', 'colorWarmth', 'colorExposure',
+          'transitionStyle', 'subtitleStyle', 'musicMood', 'musicBpm', 'voiceStyle',
+          'totalDurationSec', 'scenesCount', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'title', 'prompt', 'status', 'aspectRatio', 'resolution',
+          'colorGradePreset', 'colorContrast', 'colorSaturation', 'colorWarmth', 'colorExposure',
+          'transitionStyle', 'subtitleStyle', 'musicMood', 'musicBpm', 'voiceStyle',
+          'narrationScript', 'directorNotes', 'totalDurationSec', 'scenesCount',
+          'thumbnailUri', 'lastExportUri', 'voiceAudioPath', 'musicAudioPath',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidProject(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(projectId) &&
+        isValidProject(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'prompt', 'status', 'aspectRatio', 'resolution',
+          'colorGradePreset', 'colorContrast', 'colorSaturation', 'colorWarmth', 'colorExposure',
+          'transitionStyle', 'subtitleStyle', 'musicMood', 'musicBpm', 'voiceStyle',
+          'narrationScript', 'directorNotes', 'totalDurationSec', 'scenesCount',
+          'thumbnailUri', 'lastExportUri', 'voiceAudioPath', 'musicAudioPath',
+          'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(projectId);
+
+      match /scenes/{sceneId} {
+        allow list: if isOwner(userId) && isValidId(projectId);
+        allow get: if isOwner(userId) && isValidId(projectId) && isValidId(sceneId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(projectId) &&
+          isValidId(sceneId) &&
+          incoming().keys().hasAll([
+            'userId', 'projectId', 'orderIndex', 'title', 'visualPrompt',
+            'narrationLine', 'subtitleText', 'cameraMotion', 'transitionOut',
+            'durationMs', 'colorAccentHex', 'beatSyncEmphasis', 'aiEnhanced',
+            'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'projectId', 'orderIndex', 'title', 'visualPrompt',
+            'narrationLine', 'subtitleText', 'cameraMotion', 'transitionOut',
+            'durationMs', 'colorAccentHex', 'beatSyncEmphasis', 'localImageUri',
+            'aiEnhanced', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidScene(incoming(), userId, projectId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(projectId) &&
+          isValidId(sceneId) &&
+          isValidScene(incoming(), userId, projectId) &&
+          incoming().userId == existing().userId &&
+          incoming().projectId == existing().projectId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'orderIndex', 'title', 'visualPrompt', 'narrationLine', 'subtitleText',
+            'cameraMotion', 'transitionOut', 'durationMs', 'colorAccentHex',
+            'beatSyncEmphasis', 'localImageUri', 'aiEnhanced', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(projectId) && isValidId(sceneId);
+      }
+    }
+
+    match /users/{userId}/exports/{exportId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(exportId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(exportId) &&
+        incoming().keys().hasAll([
+          'userId', 'projectId', 'projectTitle', 'resolution', 'width', 'height',
+          'fps', 'durationSec', 'fileSizeBytes', 'outputUri', 'codec',
+          'hasNarration', 'hasBeatAudio', 'createdAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'projectId', 'projectTitle', 'resolution', 'width', 'height',
+          'fps', 'durationSec', 'fileSizeBytes', 'outputUri', 'codec',
+          'hasNarration', 'hasBeatAudio', 'createdAt'
+        ]) &&
+        isValidExport(incoming(), userId);
+
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(exportId);
+    }
+  }
+}
